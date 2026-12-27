@@ -82,7 +82,7 @@ window.start = function () {
   };
   if (calm || here !== 'start') view.classList.add('now');
   else Promise.all(all('img', view).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { setTimeout(function () { view.classList.add('on'); }, 500); });
-  var box = $('.skies'), sky = all('.sky'), row = all('.tabs li'), tab = all('.tabs button'), said = $('.said'), hint = $('.lead', said).textContent, day = -1, over = -1, awake = false;
+  var box = $('.skies'), sky = all('.sky'), row = all('.tabs li'), tab = all('.tabs button'), said = $('.said'), day = -1, over = -1, awake = false;
   function draw() {
     var i, x = 0, thin = small.matches ? 4.3 : 5.2;
     for (i = 0; i < 7; i++) {
@@ -109,7 +109,8 @@ window.start = function () {
     tab.forEach(function (t, k) { t.setAttribute('aria-expanded', k === day); row[k].classList.toggle('open', k === day); });
     var h = $('h2', said), p = $('.lead', said);
     h.hidden = day < 0;
-    h.textContent = day < 0 ? '' : tab[day].dataset.date; p.textContent = day < 0 ? hint : $('p', row[day]).textContent;
+    h.textContent = day < 0 ? '' : tab[day].dataset.date; p.textContent = day < 0 ? '' : $('p', row[day]).textContent;
+    $('#week').classList.toggle('one-day', day > -1);
     draw();
     if (day > -1 && small.matches) {
       var r = row[day].getBoundingClientRect(), low = innerHeight - 88, high = box.offsetHeight + 4;
