@@ -2,6 +2,6 @@
 
 Website of "AI, Power and Cooperation", a one-week writing residency at Château Hostačov, Czech Republic, 31 January to 7 February 2027.
 
-The website: https://hostacov.github.io/
+The website: https://winterresidency.org/
 
 The fonts have the SIL Open Font License (fonts-licence.txt). Questions: team@10billion.org
