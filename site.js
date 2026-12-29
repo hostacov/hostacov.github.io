@@ -10,6 +10,19 @@ window.start = function () {
     all('a.form-link').forEach(function (a) { a.replaceWith(a.textContent); });
     $('#visa-no').checked = true;
   }
+  // a person who needs a visa can no longer apply: the sentence takes the place of the buttons
+  if (state === 'novisa') {
+    var ways = all('.bar .btn,.stick .btn,.apply .btn'), notice = d.createElement('p'), answer = function () {
+      var yes = $('#visa-yes').checked;
+      ways.forEach(function (a) { a.hidden = yes; });
+      notice.hidden = !yes;
+    };
+    notice.className = 'say-closed';
+    notice.textContent = $('.steps .shut b').textContent;
+    $('.stick').appendChild(notice);
+    d.addEventListener('change', function (e) { if (e.target.name === 'visa') answer(); });
+    answer();
+  }
   var offer = $('.offer'), texts = $('#offers');
   if (offer && texts && !test) {
     var have = JSON.parse(texts.textContent), first = (navigator.languages && navigator.languages[0] || navigator.language || 'en').toLowerCase().split('-')[0];
