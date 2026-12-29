@@ -4,10 +4,10 @@ window.start = function () {
   var calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = matchMedia('(max-width:63.99rem)'), rtl = root.dir === 'rtl';
   root.classList.add('js');
   var test = /[?&]date=(\d{4}-\d\d-\d\d)/.exec(location.search), now = test ? Date.parse(test[1] + 'T12:00:00Z') : Date.now();
-  var state = now < Date.UTC(2027,0,3,23,0,0) ? 'open' : now < Date.UTC(2027,0,10,23,0,0) ? 'novisa' : now < Date.UTC(2027,1,7,23,0,0) ? 'closed' : 'over';
+  var state = now < Date.UTC(2000,0,1,23,0,0) ? 'open' : now < Date.UTC(2027,0,10,23,0,0) ? 'novisa' : now < Date.UTC(2027,1,7,23,0,0) ? 'closed' : 'over';
   all('[data-when]').forEach(function (x) { x.hidden = x.dataset.when.split(' ').indexOf(state) < 0; });
-  if (state !== 'open') {
-    all(state === 'novisa' ? '.if-yes a.form-link' : 'a.form-link').forEach(function (a) { a.replaceWith(a.textContent); });
+  if (state === 'closed' || state === 'over') {
+    all('a.form-link').forEach(function (a) { a.replaceWith(a.textContent); });
     $('#visa-no').checked = true;
   }
   var offer = $('.offer'), texts = $('#offers');
