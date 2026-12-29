@@ -10,6 +10,13 @@ window.start = function () {
     all('a.form-link').forEach(function (a) { a.replaceWith(a.textContent); });
     $('#visa-no').checked = true;
   }
+  // the answer to the visa question stays in this tab when the language changes. It is in no link and disappears with the tab
+  var ids = ['visa-no', 'visa-yes', 'visa-unknown'], said = null;
+  try { said = sessionStorage.getItem('visa'); } catch (e) {}
+  if (state === 'open' || state === 'novisa') {
+    if (ids.indexOf(said) >= 0) $('#' + said).checked = true;
+    d.addEventListener('change', function (e) { if (e.target.name === 'visa') try { sessionStorage.setItem('visa', e.target.id); } catch (x) {} });
+  }
   // a person who needs a visa can no longer apply: the sentence takes the place of the buttons
   if (state === 'novisa') {
     var ways = all('.bar .btn,.stick .btn,.apply .btn'), notice = d.createElement('p'), answer = function () {
