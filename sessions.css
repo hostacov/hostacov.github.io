@@ -51,10 +51,11 @@ select{appearance:none;-webkit-appearance:none;padding-inline-end:2.4rem;backgro
 .strip .n{display:block;text-align:center;font-size:.9375rem}
 .strip b{display:block;font-size:1.25rem}
 .strip .long{display:none}
-.wins{display:grid;grid-template-columns:repeat(4,.5rem);gap:2px;min-height:calc(1.2rem + 2px);align-content:start;margin-top:auto}
-.wins i{height:.6rem;box-shadow:inset 0 0 0 1.5px currentColor}
-.wins .wy,.wins .wh{background:var(--gold)}
-.wins .wm{background:linear-gradient(90deg,var(--gold) 50%,transparent 50%)}
+/* four panes, as in the drawing of the house. An empty frame looks like a missing letter */
+.wins{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:3px;width:100%;min-height:14px}
+.wins i{--in:transparent;width:11px;height:14px;border:1.5px solid;background:linear-gradient(currentColor,currentColor) 50% 0/1.5px 100% no-repeat,linear-gradient(currentColor,currentColor) 0 50%/100% 1.5px no-repeat,linear-gradient(90deg,var(--in) 50%,transparent 50%)}
+.wins .wy,.wins .wh{background-color:var(--gold)}
+.wins .wm{--in:var(--gold)}
 .strip button::after{content:"";position:absolute;inset:auto 0 0;height:4px}
 .strip .here::after{background:var(--gold)}
 .strip [aria-current=date] .n b{background:var(--gold);color:var(--ink);padding:0 .35rem;margin-inline:-.35rem}
@@ -196,12 +197,13 @@ legend{font-weight:650;padding-inline:.4rem;margin-inline-start:-.4rem}
   .house{height:auto;aspect-ratio:2400/1067;margin-top:clamp(-22vw,calc(60vh - 40vw - 8rem),-4vw)}
   .band,.band:has(p){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.6rem clamp(1.6rem,4vw,4rem);padding-block:1rem 1.6rem}
   .band p,.band .btn{margin:0}
+  .band p{text-wrap:balance}
   .strip{padding-inline:var(--side);background:var(--bg)}
   .strip button{padding-block:.7rem .75rem}
   .strip .n{font-size:1rem}
   .strip b{font-size:1.45rem}
-  .wins{grid-template-columns:repeat(8,.6rem);gap:3px;min-height:.75rem}
-  .wins i{height:.75rem}
+  .wins{min-height:18px;gap:4px}
+  .wins i{width:14px;height:18px}
   .dlg{width:min(42rem,calc(100% - 3rem));height:auto;max-height:calc(100% - 3rem);margin:auto}
   .dlg .top,.dlg .in{padding-inline:1.8rem}
   .tiles label{padding-block:.7rem .75rem;font-size:1rem}
@@ -221,7 +223,8 @@ legend{font-weight:650;padding-inline:.4rem;margin-inline-start:-.4rem}
   .d1 .head::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(24 34 68/.5) 26%,transparent 64%)}
   .times,.past{padding-inline:0}
   .strip b{display:inline;font-size:1.0625rem}
-  .strip button{align-items:flex-start;padding-inline:.9rem;min-height:4.9rem}
+  .strip button{align-items:flex-start;padding-inline:.9rem;min-height:4.9rem;gap:.8rem}
+  .wins{justify-content:flex-start}
 }
 @media (min-width:80rem){.strip .long{display:inline}.strip .short{display:none}}
 @media print{

@@ -96,7 +96,7 @@
     return {
       net: 'There is no connection to the list. Please try again.', wait: 'Someone else is saving at this moment. Please try again.', error: 'Something went wrong. Please try again.',
       key: 'This link doesn’t work any more. Please open the newest link from our email.', slow: 'Too many wrong addresses. Please try again in ten minutes.',
-      mail: `We don’t know this address. Is there a typing mistake? If not, please write to ${TEAM}.`, team: 'You are one of the organisers. Please open the link for organisers.', other: 'This link is only for organisers. Please open the link from our email.',
+      mail: `We don’t know this address. Is there a typing mistake? Please use the address where you get our emails or write to ${TEAM}.`, team: 'You are one of the organisers. Please open the link for organisers.', other: 'This link is only for organisers. Please open the link from our email.',
       who: 'Please sign in again.', title: 'Please write a title.', place: 'Please choose a place.', day: 'Please choose a day.', time: 'Please choose a start and an end.',
       late: `Sessions take place between ${h(db ? db.from : '07:00')} and ${db ? db.until : '22:00'} and last four hours at most.`, past: 'This time is over. Please choose another time.',
       busy: `At this time, we have ${that}${time}. Please choose another time.`, taken: `This place is taken: ${that}${time}. Please choose another time or place.`,
@@ -154,23 +154,23 @@
       el('h1', { tabindex: '-1' }, 'Sessions'),
       el('p', { class: 'lead' }, 'Propose a session for the week, or say which ones you will join.'),
       el('form', { novalidate: true, on: { submit: enter } },
-        el('label', { for: 'mail' }, 'Your email address'), el('p', { id: 'hint' }, 'Please use the address from your application. This device then remembers you.'), mail, err, go)), house());
+        el('label', { for: 'mail' }, 'Your email address'), el('p', { id: 'hint' }, 'Please use the address where you get our emails. This device then remembers you.'), mail, err, go)), house());
     if (matchMedia('(hover:hover)').matches) mail.focus();
   };
 
   const closed = (a, b) => main.replaceChildren(el('section', { class: 'door wrap' }, el('h1', { tabindex: '-1' }, 'Sessions'), el('p', { class: 'lead' }, a), el('p', {}, b), el('p', {}, el('a', { class: 'ghost', href: '/' }, 'Go to the first page'))), house());
 
   /* The link stays if someone only has to sign in again. The button in the menu also deletes the link, because the next person at this device may be a stranger. */
-  const leave = note => { box.drop('token', 'list', 'wait', 'visit'); tok = db = null; wait = {}; clearTimeout(timer); door(note); scrollTo(0, 0); };
+  const leave = note => { box.drop('token', 'list', 'wait', 'visit', 'told'); tok = db = null; wait = {}; clearTimeout(timer); door(note); scrollTo(0, 0); };
 
   /* ---------- the page ---------- */
 
-  const strip = el('nav', { class: 'strip', 'aria-label': 'Days' }), show = el('div', { class: 'show wrap', role: 'group', 'aria-label': 'Which sessions' }), days = el('div', { class: 'list' }), notice = el('div', { class: 'notice wrap', role: 'status' });
+  const strip = el('nav', { class: 'strip', 'aria-label': 'Days' }), show = el('div', { class: 'show wrap', role: 'group', 'aria-label': 'Which sessions' }), days = el('div', { class: 'list' }), lead = el('p'), notice = el('div', { class: 'notice wrap', role: 'status' });
 
   const open = () => {
     root.dataset.state = 'open';
     main.replaceChildren(
-      el('section', { class: 'band wrap' }, el('h1', { tabindex: '-1' }, 'Sessions'), el('p', {}, 'Propose a talk, a question for the group or a walk. Say which sessions you will join.'), button('Propose a session', 'btn add', () => form({}))),
+      el('section', { class: 'band wrap' }, el('h1', { tabindex: '-1' }, 'Sessions'), lead, button('Propose a session', 'btn add', () => form({}))),
       strip, notice, show, days);
     stick.hidden = false;
     const t = Math.floor(Date.now() / 1000 + skew), v = box.get('visit') || {};
@@ -188,6 +188,8 @@
   const draw = () => {
     const focus = doc.activeElement && doc.activeElement.dataset && doc.activeElement.dataset.k, menu = $('details', who), top = $$('.times>li[id],.day', days).find(x => x.getBoundingClientRect().bottom > 130), y = top && drawn === view ? top.getBoundingClientRect().top : null;
     const all = list(), sessions = all.filter(isSession), my = sessions.filter(s => /[hym]/.test(mine(s)) && mine(s) !== ''), ask = sessions.filter(s => !mine(s) && !s.off && !over(s));
+
+    lead.textContent = 'Propose a talk, a question for the group or a walk. ' + (sessions.length ? 'Say which sessions you will join.' : 'You can be the first.');
 
     // name and menu
     const item = (t, f) => el('li', {}, button(t, '', () => { $('details', who).open = false; f(); }));
@@ -222,7 +224,7 @@
         el('div', { class: 'head' }, el('h2', { id: 'h-' + d, tabindex: '-1' }, weekday(d), ' ', el('span', {}, `${number(d)} ${month(d)}`)), el('div', { class: 'art', 'aria-hidden': 'true' })),
         past ? el('p', { class: 'past' }, count === 1 ? '1 session. ' : `${count} sessions. `, button('Show this day', 'link', () => { opened.add(d); draw(); }, { 'data-k': 'open' + d })) : el('ol', { class: 'times' }, r.map(row)));
     }).filter(Boolean);
-    days.replaceChildren(...(parts.length ? parts : [el('div', { class: 'none wrap' }, el('p', { class: 'lead' }, view === 'mine' ? 'You haven’t chosen a session yet.' : 'You have answered everything.'), button('Show the whole week', 'ghost', () => { view = 'all'; draw(); }))]));
+    days.replaceChildren(...(parts.length ? parts : [el('div', { class: 'none wrap' }, el('p', { class: 'lead' }, !sessions.length ? 'There are no sessions yet.' : view === 'mine' ? 'You haven’t chosen a session yet.' : 'You have answered everything.'), button('Show the whole week', 'ghost', () => { view = 'all'; draw(); }))]));
     if (focus) { const f = $(`[data-k="${CSS.escape(focus)}"]`); if (f && f !== doc.activeElement) f.focus({ preventScroll: true }); }
     if (y != null && scrollY > 0) { const x = $('#' + CSS.escape(top.id)); if (x) scrollBy({ top: x.getBoundingClientRect().top - y, behavior: 'instant' }); }
     drawn = view;
@@ -286,6 +288,7 @@
   const reply = (s, v) => {
     wait[s.id] = v; box.set('wait', wait);
     draw();
+    if (v === 'n' && !box.get('told')) { box.set('told', 1); say('Only the host and the organisers see that you can’t go.'); }      // once on each device
     send();
   };
 
@@ -411,7 +414,7 @@
     };
     const more = () => { where.hidden = place.value !== '*'; };
     const late = el('p', { class: 'help', role: 'status' }), evening = () => { late.textContent = kind === 's' && +from.value >= 1140 ? 'After dinner, the evening is relaxed: games, music or a conversation by the fire. Please choose the afternoon for a talk.' : ''; };
-    const field = (l, i, hint) => el('div', { class: 'field' }, el('label', { for: i.id }, l), hint ? el('p', { class: 'help', id: i.id + '-h' }, hint) : '', i), where = field('Which place?', other);
+    const field = (l, i, hint) => { if (hint) i.setAttribute('aria-describedby', i.id + '-h'); return el('div', { class: 'field' }, el('label', { for: i.id }, l), hint ? el('p', { class: 'help', id: i.id + '-h' }, hint) : '', i); }, where = field('Which place?', other);
     from.addEventListener('change', () => ends()); to.addEventListener('change', spots); place.addEventListener('change', () => { more(); if (place.value === '*') other.focus(); });
 
     const tiles = el('div', { class: 'tiles' }, Array.from({ length: db.days }, (_, d) => el('label', { class: 'd' + d }, el('input', { type: 'radio', name: 'day', value: d, checked: d === day, disabled: kind === 's' && !free(d) && d !== day, on: { change: () => { day = d; starts(+from.value || null); } } }), el('span', {}, weekday(d).slice(0, 3), ' ', el('b', {}, number(d))))));
@@ -443,7 +446,7 @@
     };
 
     const body = el('form', { novalidate: true, class: 'keep', on: { submit: save } },
-      field('Title', title), field('What will you do together?', text, 'Two or three sentences are enough. You can leave this empty.'),
+      field('Title', title, old ? '' : 'For example “A walk after lunch” or “How I write a policy brief”.'), field('What will you do together?', text, 'Two or three sentences are enough. You can leave this empty.'),
       speaker ? el('p', { class: 'help' }, `${full(s.day)}, ${span(s)}. The organisers decide the time and the place of the official programme.`) : [
         el('div', { class: 'field' }, el('p', { class: 'label', id: 'f-day' }, 'Day'), tiles),
         el('div', { class: 'two' }, field('Start', from), field('End', to)),
