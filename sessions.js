@@ -96,7 +96,7 @@
     return {
       net: 'There is no connection to the list. Please try again.', wait: 'Someone else is saving at this moment. Please try again.', error: 'Something went wrong. Please try again.',
       key: 'This link doesn’t work any more. Please open the newest link from our email.', slow: 'Too many wrong addresses. Please try again in ten minutes.',
-      mail: `We don’t know this address. Is there a typing mistake? If not, please write to ${TEAM}.`, team: 'You are one of the organisers. Please open the link for organisers.',
+      mail: `We don’t know this address. Is there a typing mistake? If not, please write to ${TEAM}.`, team: 'You are one of the organisers. Please open the link for organisers.', other: 'This link is only for organisers. Please open the link from our email.',
       who: 'Please sign in again.', title: 'Please write a title.', place: 'Please choose a place.', day: 'Please choose a day.', time: 'Please choose a start and an end.',
       late: `Sessions take place between ${h(db ? db.from : '07:00')} and ${db ? db.until : '22:00'} and last four hours at most.`, past: 'This time is over. Please choose another time.',
       busy: `At this time, we have ${that}${time}. Please choose another time.`, taken: `This place is taken: ${that}${time}. Please choose another time or place.`,
@@ -137,6 +137,7 @@
       go.disabled = true; go.textContent = 'One moment …'; err.textContent = '';
       try {
         const a = await call({ do: 'in', key, mail: mail.value });
+        if (!a.link && key.length > 12) throw { no: 'other' };                                  // the organisers' key must never get into a message to the group
         box.drop('wait', 'visit'); wait = {};
         take(a);
         box.set('key', db.link || key);
