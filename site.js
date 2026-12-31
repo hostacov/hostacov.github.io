@@ -45,7 +45,7 @@ window.start = function () {
   window.onafterprint = function () { all('[data-paper]').forEach(function (x) { x.open = false; x.removeAttribute('data-paper'); }); };
   var names = all('.page').map(function (p) { return p.id; }), title = d.title, place = {}, menus = all('.lang,.menu'), view = $('.view');
   var hash = function () { return (window.PART === undefined ? location.hash : window.PART).slice(1); };
-  var named = function (h) { return /^day-\d$/.test(h) ? 'week' : /^agreement/.test(h) ? 'agreement' : names.indexOf(h) > -1 ? h : !h ? 'start' : here || 'start'; };
+  var named = function (h) { return /^day-\d$/.test(h) ? 'week' : /^topic-\d$/.test(h) ? 'topics' : /^agreement/.test(h) ? 'agreement' : names.indexOf(h) > -1 ? h : !h ? 'start' : here || 'start'; };
   function turn(to) {
     root.dataset.page = to;
     all('.bar ul a[href^="#"],.panes a').forEach(function (x) { if (x.getAttribute('href') === '#' + to) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
@@ -82,6 +82,11 @@ window.start = function () {
   }
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   window.onpopstate = window.onhashchange = function (e) { window.PART = undefined; open(named(hash()), null, e.hasUAVisualTransition); deep(); };
+  // another language opens at the same place: the open day, the chosen topic or the chosen clauses
+  var spot = function () {
+    var chose = here === 'agreement' ? boxes.filter(function (x) { return x.checked && !x.disabled; }).map(function (x) { return x.value; }) : [];
+    return chose.length ? 'agreement=' + chose.join('+') : here === 'week' && day > -1 ? 'day-' + day : here === 'topics' && chosen ? 'topic-' + chosen : here;
+  };
   d.onclick = function (e) {
     if (!e.target.closest) return;
     var link = e.target.closest('a'), h = link && link.getAttribute('href') || '';
@@ -93,7 +98,7 @@ window.start = function () {
       window.PART = undefined;
       if (h !== here) try { history.pushState(null, '', h === 'start' ? location.pathname + location.search : '#' + h); } catch (x) {}
       open(named(h), link);
-    } else if (link && link.closest('.lang,.offer') && /\.html$/.test(h) && here !== 'start') link.href = h + '#' + here;
+    } else if (link && link.closest('.lang,.offer') && /\.html(#|$)/.test(h)) link.href = h.split('#')[0] + (here === 'start' ? '' : '#' + spot());
   };
   d.onkeydown = function (e) {
     if (e.key !== 'Escape') return;
@@ -247,9 +252,10 @@ window.start = function () {
   });
   begin(); count();
   function deep() {
-    var h = hash(), one = /^day-([0-7])$/.exec(h), many = /^agreement=([a-z+]*)$/.exec(h);
+    var h = hash(), one = /^day-([0-7])$/.exec(h), many = /^agreement=([a-z+]*)$/.exec(h), subject = /^topic-([0-7])$/.exec(h);
     if (one && day !== +one[1]) show(+one[1]);
     if (many) set(many[1].split('+'));
+    if (subject) pick(+subject[1]);
   }
   turn(here);
   deep();
