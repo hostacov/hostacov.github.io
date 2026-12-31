@@ -196,7 +196,7 @@
     strip.replaceChildren(...Array.from({ length: db.days }, (_, d) => {
       const all = sessions.filter(s => s.day === d && !s.off), lit = all.filter(s => /[hy]/.test(mine(s))).length;
       return el('button', { type: 'button', class: 'd' + d + (d === here ? ' here' : ''), 'data-k': 'strip' + d, 'data-day': d, 'aria-current': d === today() ? 'date' : null, on: { click: () => jump(d) } },
-        el('span', { class: 'n' }, el('span', { class: 'long' }, weekday(d)), el('span', { class: 'short' }, weekday(d).slice(0, 3)), ' ', el('b', {}, number(d)), el('span', { class: 'vh' }, `, ${all.length === 1 ? '1 session' : all.length + ' sessions'}${lit ? `, you are going to ${lit}` : ''}`)),
+        el('span', { class: 'n' }, el('span', { class: 'long' }, weekday(d)), el('span', { class: 'short' }, weekday(d).slice(0, 3)), ' ', el('b', {}, number(d)), el('span', { class: 'vh' }, ` (${all.length === 1 ? '1 session' : all.length + ' sessions'}${lit ? `, you are going to ${lit}` : ''})`)),
         el('span', { class: 'wins', 'aria-hidden': 'true' }, all.slice(0, 8).map(s => el('i', { class: 'w' + mine(s) }))));
     }));
 
@@ -213,7 +213,7 @@
     const parts = Array.from({ length: db.days }, (_, d) => {
       const r = rows.filter(x => x.day === d);
       if (view !== 'all' && !r.length) return null;
-      if (view === 'all') for (const [a, b] of gaps(d, '14:00', db.until)) if (b - a >= 45 && at(d, clock(b)) > now()) r.push({ free: true, day: d, from: clock(a), to: clock(b) });
+      if (view === 'all' && d > 0 && d < db.days - 1) for (const [a, b] of gaps(d, '14:00', db.until)) if (b - a >= 45 && at(d, clock(b)) > now()) r.push({ free: true, day: d, from: clock(a), to: clock(b) });
       r.sort(order);
       const past = view === 'all' && d < db.days && at(d, '23:59') < now() && !opened.has(d), count = r.filter(isSession).length;
       return el('section', { class: `day d${d}`, id: 'day-' + d, 'aria-labelledby': 'h-' + d },
@@ -232,7 +232,7 @@
   const row = x => {
     if (x.free) return el('li', { class: 'free' }, el('div', { class: 't' }, el('b', {}, h(x.from))), el('p', {}, `Free until ${h(x.to)}`, button('Propose', 'link', () => form({ day: x.day, from: x.from }), { 'aria-label': `Propose a session on ${full(x.day)} at ${h(x.from)}`, 'data-k': 'free' + x.day + x.from })));
     if (!isSession(x)) {
-      const text = x.soon ? `Official programme, until ${h(x.to)}. The title follows.` : x.kind === 'f' ? `${x.title}, until ${h(x.to)}` : x.title;
+      const text = x.soon ? `Official programme, until ${h(x.to)}. The title follows.` : x.kind === 'f' ? x.title + (/[?!.]$/.test(x.title) ? ' Until ' : ', until ') + h(x.to) : x.title;
       return el('li', { class: 'fix' }, el('div', { class: 't' }, el('b', {}, h(x.from))), el('p', {}, el('span', {}, text), db.me.team && !x.soon ? [button('Change', 'link', () => form(x), { 'aria-label': `Change ${x.title}, ${full(x.day)}`, 'data-k': 'edit' + x.id })] : ''));
     }
     return card(x);

@@ -220,10 +220,10 @@ legend{font-weight:650;padding-inline:.4rem;margin-inline-start:-.4rem}
   .art{inset:0;background-size:112%;background-position:50% 46%;-webkit-mask-image:none;mask-image:none}
   .d1 .head::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(24 34 68/.5) 26%,transparent 64%)}
   .times,.past{padding-inline:0}
-  .strip .long{display:inline}.strip .short{display:none}
   .strip b{display:inline;font-size:1.0625rem}
   .strip button{align-items:flex-start;padding-inline:.9rem;min-height:4.9rem}
 }
+@media (min-width:80rem){.strip .long{display:inline}.strip .short{display:none}}
 @media print{
   .bar,.band .btn,.band p,.strip,.show,.notice,.stick,.foot,.toast,.say,.tools,.state,.hint,.free,.card .link,.fix .link{display:none!important}
   .band,.day .head{background:none!important;color:#000!important;min-height:0}
