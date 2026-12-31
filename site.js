@@ -25,7 +25,7 @@ window.start = function () {
       notice.hidden = !yes;
     };
     notice.className = 'say-closed';
-    notice.textContent = $('.steps .shut b').textContent;
+    notice.textContent = $('.if-yes .shut b').textContent;
     $('.stick').appendChild(notice);
     d.addEventListener('change', function (e) { if (e.target.name === 'visa') answer(); });
     answer();
