@@ -160,6 +160,7 @@
 
   const closed = (a, b) => main.replaceChildren(el('section', { class: 'door wrap' }, el('h1', { tabindex: '-1' }, 'Sessions'), el('p', { class: 'lead' }, a), el('p', {}, b), el('p', {}, el('a', { class: 'ghost', href: '/' }, 'Go to the first page'))), house());
 
+  /* The link stays if someone only has to sign in again. The button in the menu also deletes the link, because the next person at this device may be a stranger. */
   const leave = note => { box.drop('token', 'list', 'wait', 'visit'); tok = db = null; wait = {}; clearTimeout(timer); door(note); scrollTo(0, 0); };
 
   /* ---------- the page ---------- */
@@ -191,7 +192,7 @@
     // name and menu
     const item = (t, f) => el('li', {}, button(t, '', () => { $('details', who).open = false; f(); }));
     who.replaceChildren(el('details', { class: 'lang', open: !!menu && menu.open }, el('summary', { 'aria-label': 'Menu of ' + db.me.name }, db.me.name),
-      el('ul', {}, item('My sessions as a calendar file', () => calendar(my.filter(s => !s.off))), db.me.team ? item('For organisers', team) : '', item('Sign out on this device', () => leave()))));
+      el('ul', {}, item('My sessions as a calendar file', () => calendar(my.filter(s => !s.off))), db.me.team ? item('For organisers', team) : '', item('Sign out on this device', () => { box.drop('key'); history.replaceState(null, '', location.pathname); leave(); }))));
 
     // the week: every session is a window. It has light if I go there
     strip.replaceChildren(...Array.from({ length: db.days }, (_, d) => {
