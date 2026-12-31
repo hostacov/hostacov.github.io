@@ -120,7 +120,7 @@
   /* ---------- the door ---------- */
 
   const house = () => el('picture', { style: 'display:contents' }, el('source', { media: '(min-width:40rem)', srcset: 'day-0-wide.webp' }), el('img', { class: 'house', src: 'day-0-tall.webp', alt: '', width: 1080, height: 1306 }));
-  const link = () => { let t = location.hash.slice(1); try { t = decodeURIComponent(t); } catch (e) { /* a damaged link */ } return t.trim().split('/'); };
+  const link = () => { let t = location.hash.slice(1); try { t = decodeURIComponent(t); } catch (e) { /* a damaged link */ } return t.trim().split('/').map(x => x.replace(/[^A-Za-z0-9].*$/, '')); };          // some apps add a full stop to a link
   const main = $('#main'), who = $('#who'), stick = $('.stick');
 
   const door = note => {
